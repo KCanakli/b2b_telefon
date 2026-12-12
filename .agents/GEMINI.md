@@ -44,3 +44,12 @@ Bu dosya, yalnızca `c:\Projeler\B2B_Telefon` projesine özel mimari, veri, güv
   `cd c:\Projeler\B2B_Telefon\frontend; npm.cmd run dev`
 - **Tarayıcı:** `http://localhost:5173`
 - **Demo Hesaplar:** Admin `admin@b2btelefon.com` / `Admin123!` | Bayi 1 `bayi1@b2btelefon.com` / `Bayi123!` | Bayi 2 `bayi2@b2btelefon.com` / `Bayi123!`
+
+## 6. Canlı Yayın ve CI/CD Yapısı (GitHub + Azure App Service + Vercel)
+- **GitHub Deposu:** `https://github.com/KCanakli/b2b_telefon` (`main` dalı, `.env` kesinlikle `.gitignore` ile hariç tutulur).
+- **Frontend (Vercel):** Proje `b2b-telefon` (`team_VgH12zBksbZy4KcGrENOEvMC`), kök dizin `frontend`, canlı adres `https://b2b-telefon.vercel.app`. `frontend/vercel.json` rewrite kurallarıyla `/api/*` ve `/uploads/*` istekleri aynı-origin olarak Azure'a yönlendirilir (`HttpOnly; SameSite=Strict` çerez uyumu + direkt hat sorununa karşı koruma).
+- **Backend (Azure App Service — Linux `.NET 10`, East Asia):** Uygulama adı `b2b-telefon-api`, varsayılan adres `https://b2b-telefon-api-bpd2bpfudbcwghgd.eastasia-01.azurewebsites.net`, `Program.cs` içinde `UseForwardedHeaders()` etkin.
+- **Otomatik Dağıtım (CI/CD):** `.github/workflows/main_b2b-telefon-api.yml` (`main` dalına her push'ta `backend/B2B.API/B2B.API.csproj` projesini `Release` derleyip Azure'a yayınlar; Vercel de `frontend/` değişimlerini otomatik yayınlar).
+- **Azure Ortam Değişkenleri:** `AZURE_SQL_CONNECTION_STRING`, `JWT_SECRET_KEY`, `JWT_ISSUER=B2BTelefon.API`, `JWT_AUDIENCE=B2BTelefon.Web`, `CORS_ALLOWED_ORIGINS=https://b2b-telefon.vercel.app`.
+- **Canlı Sağlık Kontrol Adresleri:** `https://b2b-telefon.vercel.app/api/health` ve `https://b2b-telefon.vercel.app/api/health/ready`.
+- **Yayın Rehberi:** `DEPLOY_REHBERI.md`.
