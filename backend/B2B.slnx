@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="B2B.API/B2B.API.csproj" />
+  <Project Path="B2B.Application/B2B.Application.csproj" />
+  <Project Path="B2B.Domain/B2B.Domain.csproj" />
+  <Project Path="B2B.Infrastructure/B2B.Infrastructure.csproj" />
+  <Project Path="B2B.Tests/B2B.Tests.csproj" />
+</Solution>

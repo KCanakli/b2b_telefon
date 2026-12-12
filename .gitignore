@@ -1,0 +1,26 @@
+# Gizli ortam ve yerel ayar dosyaları
+.env
+.env.local
+.env.*.local
+**/appsettings.Local.json
+**/appsettings.Development.json
+
+# .NET derleme çıktıları
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Frontend derleme ve paketler
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Yüklenen kullanıcı görselleri
+backend/B2B.API/wwwroot/uploads/
+
+# İşletim sistemi & loglar
+.DS_Store
+Thumbs.db
+*.log

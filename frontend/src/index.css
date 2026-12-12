@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+/* 1. Kurumsal Lacivert (Varsayılan — Klasik B2B Kurumsal Görünüm) */
+:root,
+[data-theme="corporate-navy"] {
+  color-scheme: light;
+  --bg-page: #f1f5f9;
+  --bg-page-pattern: none;
+  --bg-surface: #ffffff;
+  --bg-muted: #e8eef6;
+  --bg-header: #ffffff;
+  --bg-sidebar: #0f1f4b;
+  --text-sidebar: #f8fafc;
+  --text-sidebar-muted: #93c5fd;
+  --sidebar-border: #1e3a8a;
+  --sidebar-active-bg: rgba(255, 255, 255, 0.16);
+  --sidebar-active-text: #ffffff;
+  --sidebar-active-border: 3px solid #60a5fa;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --border-color: #cbd5e1;
+  --accent-primary: #1e3a8a;
+  --accent-hover: #172554;
+  --accent-soft: #dbeafe;
+  --accent-text: #ffffff;
+  --radius-card: 8px;
+  --radius-btn: 6px;
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --header-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --table-row-hover: #eff6ff;
+  --table-zebra: transparent;
+  --table-cell-py: 12px;
+}
+
+/* 2. Modern Minimal (Ferah, Geniş Yuvarlatılmış Köşeler, Zümrüt Vurgu) */
+[data-theme="modern-minimal"] {
+  color-scheme: light;
+  --bg-page: #f8fafc;
+  --bg-page-pattern: none;
+  --bg-surface: #ffffff;
+  --bg-muted: #f1f5f9;
+  --bg-header: rgba(255, 255, 255, 0.92);
+  --bg-sidebar: #ffffff;
+  --text-sidebar: #18181b;
+  --text-sidebar-muted: #71717a;
+  --sidebar-border: #e4e4e7;
+  --sidebar-active-bg: #ecfdf5;
+  --sidebar-active-text: #047857;
+  --sidebar-active-border: 3px solid #059669;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --border-color: #e4e4e7;
+  --accent-primary: #059669;
+  --accent-hover: #047857;
+  --accent-soft: #d1fae5;
+  --accent-text: #ffffff;
+  --radius-card: 16px;
+  --radius-btn: 12px;
+  --card-shadow: 0 6px 24px -4px rgba(15, 23, 42, 0.06);
+  --header-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.04);
+  --table-row-hover: #f0fdf4;
+  --table-zebra: rgba(248, 250, 252, 0.65);
+  --table-cell-py: 14px;
+}
+
+/* 3. Koyu Yönetici (Obsidyen Karanlık Mod, Yüksek Kontrast İndigo) */
+[data-theme="dark-executive"] {
+  color-scheme: dark;
+  --bg-page: #090d16;
+  --bg-page-pattern: none;
+  --bg-surface: #111827;
+  --bg-muted: #1e293b;
+  --bg-header: #0f172a;
+  --bg-sidebar: #0b1120;
+  --text-sidebar: #f8fafc;
+  --text-sidebar-muted: #94a3b8;
+  --sidebar-border: #1e293b;
+  --sidebar-active-bg: rgba(99, 102, 241, 0.22);
+  --sidebar-active-text: #c7d2fe;
+  --sidebar-active-border: 3px solid #818cf8;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --border-color: #334155;
+  --accent-primary: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --accent-text: #ffffff;
+  --radius-card: 10px;
+  --radius-btn: 8px;
+  --card-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --header-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --table-row-hover: rgba(99, 102, 241, 0.12);
+  --table-zebra: rgba(30, 41, 59, 0.36);
+  --table-cell-py: 12px;
+}
+
+/* 4. Sıcak Ticaret (Katalog Odaklı Sıcak Krem & Tam Hap Butonlar) */
+[data-theme="warm-commerce"] {
+  color-scheme: light;
+  --bg-page: #fff9f2;
+  --bg-page-pattern: none;
+  --bg-surface: #ffffff;
+  --bg-muted: #fff1e0;
+  --bg-header: #fffcf7;
+  --bg-sidebar: #fff3e6;
+  --text-sidebar: #292524;
+  --text-sidebar-muted: #78716c;
+  --sidebar-border: #fed7aa;
+  --sidebar-active-bg: #ea580c;
+  --sidebar-active-text: #ffffff;
+  --sidebar-active-border: 3px solid #9a3412;
+  --text-primary: #292524;
+  --text-secondary: #57534e;
+  --border-color: #fed7aa;
+  --accent-primary: #ea580c;
+  --accent-hover: #c2410c;
+  --accent-soft: #ffedd5;
+  --accent-text: #ffffff;
+  --radius-card: 16px;
+  --radius-btn: 999px;
+  --card-shadow: 0 4px 14px -2px rgba(234, 88, 12, 0.10);
+  --header-shadow: 0 2px 10px rgba(234, 88, 12, 0.07);
+  --table-row-hover: #fff7ed;
+  --table-zebra: rgba(255, 247, 237, 0.6);
+  --table-cell-py: 13px;
+}
+
+/* 5. Teknoloji & Mobil (Keskin Köşeli, Teknik Nokta Dokulu & Kompakt Yoğunluk) */
+[data-theme="tech-cyan"] {
+  color-scheme: dark;
+  --bg-page: #070d18;
+  --bg-page-pattern: radial-gradient(rgba(6, 182, 212, 0.14) 1px, transparent 1px);
+  --bg-surface: #0f1a2b;
+  --bg-muted: #16253b;
+  --bg-header: #0b1424;
+  --bg-sidebar: #09111e;
+  --text-sidebar: #ecfeff;
+  --text-sidebar-muted: #67e8f9;
+  --sidebar-border: #164e63;
+  --sidebar-active-bg: rgba(6, 182, 212, 0.18);
+  --sidebar-active-text: #22d3ee;
+  --sidebar-active-border: 3px solid #06b6d4;
+  --text-primary: #ecfeff;
+  --text-secondary: #7dd3fc;
+  --border-color: #1e3a5f;
+  --accent-primary: #06b6d4;
+  --accent-hover: #0891b2;
+  --accent-soft: rgba(6, 182, 212, 0.16);
+  --accent-text: #042f2e;
+  --radius-card: 4px;
+  --radius-btn: 3px;
+  --card-shadow: 0 0 0 1px rgba(6, 182, 212, 0.12);
+  --header-shadow: 0 1px 0 rgba(6, 182, 212, 0.25);
+  --table-row-hover: rgba(6, 182, 212, 0.10);
+  --table-zebra: rgba(22, 37, 59, 0.45);
+  --table-cell-py: 9px;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg-page);
+  background-image: var(--bg-page-pattern);
+  background-size: 22px 22px;
+  color: var(--text-primary);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Tema Bazlı Kart & Tablo Tasarımı */
+[data-theme="tech-cyan"] section,
+[data-theme="tech-cyan"] article {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="modern-minimal"] thead th {
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+table tbody tr:nth-child(even) {
+  background-color: var(--table-zebra);
+}
+
+table tbody tr:hover {
+  background-color: var(--table-row-hover);
+}
+
+table tbody td {
+  padding-top: var(--table-cell-py);
+  padding-bottom: var(--table-cell-py);
+}
+
+/* Tema Odak Halkaları */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+}
+
+/* Koyu Temalarda Uyarı Kutuları Kontrast Düzeltmesi */
+[data-theme="dark-executive"] .bg-red-50,
+[data-theme="tech-cyan"] .bg-red-50 {
+  background-color: rgba(127, 29, 29, 0.35);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+[data-theme="dark-executive"] .bg-amber-50,
+[data-theme="tech-cyan"] .bg-amber-50 {
+  background-color: rgba(120, 53, 15, 0.35);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+
+/* Koyu Tema Kaydırma Çubuğu */
+[data-theme="dark-executive"] ::-webkit-scrollbar,
+[data-theme="tech-cyan"] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+[data-theme="dark-executive"] ::-webkit-scrollbar-thumb,
+[data-theme="tech-cyan"] ::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+/* Mobil Yatay Kaydırmalı Şeritler (Kaydırma Çubuğu Gizli) */
+.b2b-scroll-chips {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.b2b-scroll-chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* Dokunmatik Cihazlarda iOS Otomatik Yakınlaştırmasını Önleme */
+@media (pointer: coarse) and (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Cep Telefonu Yatay (Landscape) Konumda Dikey Okuma Alanını Koruma */
+@media (max-height: 500px) and (orientation: landscape) {
+  .b2b-mobile-bottom-nav {
+    display: none;
+  }
+
+  .b2b-sticky-header {
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+    min-height: 48px;
+  }
+}
