@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: b2b-telefon-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: SUPABASE_DB_CONNECTION_STRING
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: JWT_ISSUER
+        value: B2BTelefon.API
+      - key: JWT_AUDIENCE
+        value: B2BTelefon.Web
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://b2b-telefon.vercel.app

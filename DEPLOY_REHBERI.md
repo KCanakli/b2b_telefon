@@ -1,54 +1,49 @@
-# B2B_Telefon — Canlı Yayın (GitHub + Azure App Service + Vercel) Rehberi
+# B2B_Telefon — Canlı Yayın (Supabase PostgreSQL + Render.com + Vercel) Rehberi
 
-Bu rehber, projenin güvenli biçimde GitHub'a yüklenmesi, .NET 10 Backend'in **Azure App Service** üzerine ve React Frontend'in **Vercel** üzerine canlıya alınması için hazırlanmıştır.
-
----
-
-## 1. GitHub'a Yükleme
-
-Projede yerel Git deposu ve ilk commit hazırdır (`.env` ve derleme klasörleri `.gitignore` ile otomatik hariç tutulmuştur).
-
-1. GitHub üzerinde **yeni ve boş** bir depo oluşturun (README, `.gitignore` veya lisans eklemeyin).
-2. Ardından şu iki komutu çalıştırın (veya depo URL'sini asistanla paylaşın):
-   ```powershell
-   cd c:\Projeler\B2B_Telefon
-   git remote add origin https://github.com/KULLANICI_ADINIZ/B2B_Telefon.git
-   git push -u origin main
-   ```
+Bu rehber, projenin **Supabase (PostgreSQL)** veritabanı, **Render.com (Docker .NET 10 API)** sunucusu ve **Vercel (React + Vite)** ön yüzü ile canlıya alınması için hazırlanmıştır.
 
 ---
 
-## 2. Backend Canlı Yayın — Azure App Service (.NET 10)
+## 1. Supabase (PostgreSQL) Veritabanı Kurulumu
 
-1. Azure Portal → **Create a resource** → **Web App**:
-   - **Runtime stack:** `.NET 10 (LTS)`
-   - **Operating System:** Linux veya Windows
-   - **Publish:** Code (veya GitHub Actions)
-2. Oluşan Web App'in sol menüsünden **Settings → Environment variables** bölümüne şu 5 ayarı ekleyin (`.env` dosyanızdaki değerleri kullanın):
-   - `AZURE_SQL_CONNECTION_STRING` = `Server=tcp:...;Initial Catalog=B2BTelefonDb;...`
-   - `JWT_SECRET_KEY` = *(En az 32 karakterlik güçlü rastgele anahtar)*
+1. [Supabase Dashboard](https://supabase.com/dashboard) üzerinde **New Project** ile `b2b-telefon` adlı yeni ve temiz bir proje oluşturun (Bölge: **Central EU - Frankfurt** önerilir).
+2. Güçlü bir veritabanı şifresi belirleyin (URI içinde sorun yaşamamak için yalnızca harf ve rakam içeren bir şifre önerilir).
+3. Proje hazır olduğunda üst bardaki **Connect** butonuna tıklayın:
+   - **ORMs / Connection String** sekmesini açın.
+   - **Method** açılır listesinden mutlaka **`Session pooler`** (Port `5432`, IPv4 uyumlu) seçeneğini seçin. *(Not: `Direct connection` IPv6 kullandığı için yerel Windows ağlarında ve Render.com üzerinde bağlantı hatası verebilir.)*
+4. Kopyaladığınız bağlantı dizesini yerel `c:\Projeler\B2B_Telefon\.env` dosyanıza `SUPABASE_DB_CONNECTION_STRING=...` olarak ekleyin (`[YOUR-PASSWORD]` kısmını gerçek şifrenizle değiştirin).
+5. Backend ilk kez çalıştığında 16 tabloyu (`Roles`, `Users`, `Products`, `Orders`, `Shipments` vb.) `public` şeması altında otomatik oluşturur ve 24 örnek ürün ile 8 demo siparişi tohumlar. İsterseniz [supabase_postgres_schema.sql](file:///c:/Projeler/B2B_Telefon/database/supabase_postgres_schema.sql) dosyası da referans olarak hazırdır.
+
+---
+
+## 2. Backend Canlı Yayın — Render.com (.NET 10 Docker)
+
+Projede çok aşamalı `Dockerfile` ve `render.yaml` hazırdır.
+
+1. [Render Dashboard](https://dashboard.render.com) → **New +** → **Web Service** (veya **Blueprint** ile `render.yaml` dosyasını bağlayın).
+2. GitHub deposu olarak **`KCanakli/b2b_telefon`** (`main` dalı) seçin.
+   - **Runtime:** `Docker`
+   - **Region:** `Frankfurt (EU Central)`
+   - **Instance Type:** `Free`
+3. **Environment Variables** bölümüne şu 6 ayarı girin:
+   - `ASPNETCORE_ENVIRONMENT` = `Production`
+   - `SUPABASE_DB_CONNECTION_STRING` = *(Supabase Session Pooler URI'niz)*
+   - `JWT_SECRET_KEY` = *(En az 32 karakterlik gizli anahtar)*
    - `JWT_ISSUER` = `B2BTelefon.API`
    - `JWT_AUDIENCE` = `B2BTelefon.Web`
-   - `CORS_ALLOWED_ORIGINS` = `https://UYGULAMANIZ.vercel.app` *(Vercel URL'niz oluştuktan sonra güncelleyin)*
-3. **Azure SQL Güvenlik Duvarı:**
-   - Azure SQL Server → **Güvenlik → Ağ İletişimi** ekranında **"Azure hizmetlerinin ve kaynaklarının bu sunucuya erişmesine izin ver"** seçeneğinin işaretli olduğundan emin olun.
-4. Backend'i App Service'e deploy edin (Deployment Center → GitHub seçebilir veya Visual Studio / Azure CLI ile yayınlayabilirsiniz; çalışma klasörü `backend/B2B.API` olmalıdır).
-5. Yayından sonra şu adreslerden API ve Azure SQL bağlantısını doğrulayın:
-   - `https://B2B-TELEFON-API.azurewebsites.net/api/health`
-   - `https://B2B-TELEFON-API.azurewebsites.net/api/health/ready` (`"database":"connected"` dönmelidir)
+   - `CORS_ALLOWED_ORIGINS` = `https://b2b-telefon.vercel.app`
+4. **Create Web Service** ile yayını başlatın.
+5. Yayın tamamlandığında şu adresleri kontrol edin:
+   - `https://<render-servis-adiniz>.onrender.com/api/health` (`"databaseProvider":"SupabasePostgreSQL"`)
+   - `https://<render-servis-adiniz>.onrender.com/api/health/ready` (`"database":"connected"`)
 
-> **Not (Ürün Görselleri):** Yüklenen görseller şu an `wwwroot/uploads/products` dizinine yazılır. App Service üzerinde yeniden dağıtım/ölçekleme sırasında görsellerin korunması için App Service disk kalıcılığı (`WEBSITES_ENABLE_APP_SERVICE_STORAGE=true`) etkinleştirilebilir veya ileride Azure Blob Storage'a geçilebilir.
+> **Not (Ürün Görselleri):** Yüklenen ürün görselleri şu an `wwwroot/uploads/products` dizinine yazılır. Ücretsiz Render örneği uyuyup yeniden başlatıldığında yerel disk sıfırlanabileceği için kalıcı üretimde görsellerin Supabase Storage veya S3 uyumlu bir depolamaya taşınması önerilir.
 
 ---
 
 ## 3. Frontend Canlı Yayın — Vercel (React + Vite)
 
-1. `frontend/vercel.json` dosyasındaki `https://B2B-TELEFON-API.azurewebsites.net` adresini, 2. adımda oluşan **gerçek Azure App Service URL'niz** ile değiştirin ve değişikliği GitHub'a push edin.
-2. Vercel → **Add New... → Project** ekranından GitHub deponuzu seçin:
-   - **Framework Preset:** `Vite`
-   - **Root Directory:** `frontend` *(Çok önemli)*
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-3. **Deploy** butonuna basın.
-4. `frontend/vercel.json` içindeki `/api/:path*` ve `/uploads/:path*` rewrite kuralları sayesinde tüm API çağrıları aynı domain üzerinden proxy'lenir; `HttpOnly; SameSite=Strict` refresh token çerezi tüm masaüstü ve mobil tarayıcılarda sorunsuz çalışır.
-5. Vercel'in verdiği `https://....vercel.app` adresini Azure App Service üzerindeki `CORS_ALLOWED_ORIGINS` ayarına eklemeyi unutmayın.
+1. Render.com servis URL'nizi aldıktan sonra `frontend/vercel.json` dosyasındaki `/api/:path*` ve `/uploads/:path*` rewrite hedeflerini yeni Render URL'nizle güncelleyin ve GitHub'a push edin.
+2. Vercel otomatik olarak `frontend` dizinini (`npm run build` → `dist`) yeniden yayınlar (`https://b2b-telefon.vercel.app`).
+3. Aynı domain proxy mimarisi sayesinde `HttpOnly; SameSite=Strict` refresh token çerezleri tüm tarayıcılarda sorunsuz çalışır.
+4. Son olarak `https://b2b-telefon.vercel.app/api/health/ready` adresinin `200 OK` ve `"database":"connected"` döndüğünü doğrulayın.

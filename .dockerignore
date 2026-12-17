@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+frontend
+**/bin
+**/obj
+**/*.user
+**/*.suo
+*.md
+database
+.github
+.agents
+backend/B2B.API/wwwroot/uploads

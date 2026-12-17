@@ -3,10 +3,8 @@
 
 name: Build and deploy ASP.Net Core app to Azure Web App - b2b-telefon-api
 
+# Supabase + Render.com geçişi sonrası Azure dağıtımı yalnızca manuel tetiklenecek şekilde sınırlandırıldı.
 on:
-  push:
-    branches:
-      - 'main'
   workflow_dispatch:
 
 jobs:
@@ -62,4 +60,3 @@ jobs:
           app-name: 'b2b-telefon-api'
           slot-name: 'Production'
           package: .
-          

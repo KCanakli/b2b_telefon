@@ -14,6 +14,8 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -152,14 +154,32 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Azure SQL bağlantısı yapılandırılmışsa başlangıçta migration ve örnek veri tohumlamayı otomatik uygular
-string? activeConn = Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING");
-if (string.IsNullOrWhiteSpace(activeConn))
-{
-    activeConn = builder.Configuration.GetConnectionString("DefaultConnection");
-}
+// Veritabanı yapılandırılmışsa başlangıçta şema oluşturma/migration ve örnek veri tohumlamayı otomatik uygular
+ResolvedDatabaseConfig startupDbConfig = DatabaseConfigurationHelper.Resolve(builder.Configuration);
 
-if (!string.IsNullOrWhiteSpace(activeConn))
+if (startupDbConfig.Provider == DatabaseProviderKind.PostgreSql)
+{
+    using IServiceScope scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<B2BDbContext>();
+    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHashService>();
+
+    var strategy = db.Database.CreateExecutionStrategy();
+    await strategy.ExecuteAsync(async () =>
+    {
+        int existingRoleTables = await db.Database
+            .SqlQueryRaw<int>("SELECT COUNT(*)::int AS \"Value\" FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'Roles'")
+            .FirstAsync();
+
+        if (existingRoleTables == 0)
+        {
+            IRelationalDatabaseCreator creator = db.GetService<IRelationalDatabaseCreator>();
+            await creator.CreateTablesAsync();
+        }
+
+        await DatabaseSeeder.SeedAsync(db, hasher);
+    });
+}
+else if (startupDbConfig.Provider == DatabaseProviderKind.SqlServer)
 {
     using IServiceScope scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<B2BDbContext>();
@@ -170,15 +190,14 @@ if (!string.IsNullOrWhiteSpace(activeConn))
 
 app.MapGet("/api/health", (IConfiguration config) =>
 {
-    string? conn = Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-        ?? config.GetConnectionString("DefaultConnection");
+    ResolvedDatabaseConfig dbCfg = DatabaseConfigurationHelper.Resolve(config);
 
     return Results.Ok(new
     {
         status = "ok",
         service = "B2B_Telefon API",
-        databaseProvider = "AzureSqlServer",
-        databaseConfigured = !string.IsNullOrWhiteSpace(conn),
+        databaseProvider = dbCfg.ProviderDisplayName,
+        databaseConfigured = dbCfg.Provider != DatabaseProviderKind.None,
         utc = DateTime.UtcNow
     });
 });

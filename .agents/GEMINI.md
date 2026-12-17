@@ -9,13 +9,13 @@ Bu dosya, yalnızca `c:\Projeler\B2B_Telefon` projesine özel mimari, veri, güv
 ## 2. Çalışma Prensibi (Zorunlu)
 - **Tek Turda Doğrudan Uygulama:** İstek netse onay beklemeden doğrudan uygulanır ve kısaca Türkçe raporlanır; yalnızca belirsiz veya kritik/mimari kararlarda önce kullanıcıya sorulur.
 - **İngilizce Prompt → Türkçe Yanıt:** Kullanıcı İngilizce yazsa dahi tüm açıklamalar, sorular, kod içi kullanıcı metinleri ve raporlamalar **Türkçe** yapılır (gereksiz karşılaştırma açıklamaları yazılmaz).
-- **Gizli Anahtar & `.env` Kuralı:** `AZURE_SQL_CONNECTION_STRING`, `JWT_SECRET_KEY` gibi gizli anahtarlar yalnızca `.gitignore` içindeki `c:\Projeler\B2B_Telefon\.env` dosyasında tutulur ve **yapay zeka tarafından asla okunmaz**.
+- **Gizli Anahtar & `.env` Kuralı:** `SUPABASE_DB_CONNECTION_STRING`, `AZURE_SQL_CONNECTION_STRING`, `JWT_SECRET_KEY` gibi gizli anahtarlar yalnızca `.gitignore` içindeki `c:\Projeler\B2B_Telefon\.env` dosyasında tutulur ve **yapay zeka tarafından asla okunmaz**.
 - **PowerShell Komutları:** Windows PowerShell 5.1 kısıtları nedeniyle `dotnet` komutlarından önce `$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'; $env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1';` eklenir; Node tarafında `npm.cmd` / `npx.cmd` kullanılır.
 - **Git / GitHub:** Commit/push yalnızca kullanıcı istediğinde yapılır; push öncesi bu dosya güncel tutulur.
 
 ## 3. Onaylanmış Teknoloji, Veritabanı ve Mimari Kararlar
 - **Backend (`c:\Projeler\B2B_Telefon\backend\B2B.slnx`):** ASP.NET Core **10.0** Web API (Clean / Katmanlı Mimari: `B2B.Domain`, `B2B.Application`, `B2B.Infrastructure`, `B2B.API`, `B2B.Tests`).
-- **Veritabanı:** **Azure SQL Database (MS SQL Server)** — EF Core 10 (`Microsoft.EntityFrameworkCore.SqlServer`, `EnableRetryOnFailure`), Fluent API, 16 normalize tablo, kompozit indeksler ve idempotent SQL şeması (`database/azure_sql_schema.sql`).
+- **Veritabanı:** Birincil olarak **Supabase (PostgreSQL)** — EF Core 10 (`Npgsql.EntityFrameworkCore.PostgreSQL` 10.0, `EnableRetryOnFailure`), `DatabaseConfigurationHelper` ile Supabase Session Pooler (IPv4, Port `5432`) URI normalizasyonu, Docker/Linux WebP görsel işleme için `SkiaSharp.NativeAssets.Linux.NoDependencies`, açılışta `public.Roles` tablosu yoksa 16 tabloyu otomatik oluşturma, idempotent referans şema (`database/supabase_postgres_schema.sql`) ve `62/62` test (`AZURE_SQL_CONNECTION_STRING` / Azure SQL yedek uyumluluğu da korunur).
   - **Önemli MS SQL Kuralı:** Çoklu kademeli silme (multiple cascade path) hatasını önlemek için çapraz FK'lerde `DeleteBehavior.Restrict`, yalnızca sahip olunan alt koleksiyonlarda `DeleteBehavior.Cascade` kullanılır.
   - **Sipariş Bütünlüğü:** `OrderItems` tablosu sipariş anındaki `ProductCodeSnapshot`, `ProductNameSnapshot`, `UnitPriceSnapshot`, `Quantity` ve `LineTotal` değerlerini dondurarak saklar; tutarlar her zaman sunucu tarafında hesaplanır.
 - **Frontend (`c:\Projeler\B2B_Telefon\frontend`):** React 19 + TypeScript + Vite + Tailwind CSS v4.
@@ -45,11 +45,12 @@ Bu dosya, yalnızca `c:\Projeler\B2B_Telefon` projesine özel mimari, veri, güv
 - **Tarayıcı:** `http://localhost:5173`
 - **Demo Hesaplar:** Admin `admin@b2btelefon.com` / `Admin123!` | Bayi 1 `bayi1@b2btelefon.com` / `Bayi123!` | Bayi 2 `bayi2@b2btelefon.com` / `Bayi123!`
 
-## 6. Canlı Yayın ve CI/CD Yapısı (GitHub + Azure App Service + Vercel)
+## 6. Canlı Yayın ve CI/CD Yapısı (GitHub + Supabase + Render.com + Vercel)
 - **GitHub Deposu:** `https://github.com/KCanakli/b2b_telefon` (`main` dalı, `.env` kesinlikle `.gitignore` ile hariç tutulur).
-- **Frontend (Vercel):** Proje `b2b-telefon` (`team_VgH12zBksbZy4KcGrENOEvMC`), kök dizin `frontend`, canlı adres `https://b2b-telefon.vercel.app`. `frontend/vercel.json` rewrite kurallarıyla `/api/*` ve `/uploads/*` istekleri aynı-origin olarak Azure'a yönlendirilir (`HttpOnly; SameSite=Strict` çerez uyumu + direkt hat sorununa karşı koruma).
-- **Backend (Azure App Service — Linux `.NET 10`, East Asia):** Uygulama adı `b2b-telefon-api`, varsayılan adres `https://b2b-telefon-api-bpd2bpfudbcwghgd.eastasia-01.azurewebsites.net`, `Program.cs` içinde `UseForwardedHeaders()` etkin.
-- **Otomatik Dağıtım (CI/CD):** `.github/workflows/main_b2b-telefon-api.yml` (`main` dalına her push'ta `backend/B2B.API/B2B.API.csproj` projesini `Release` derleyip Azure'a yayınlar; Vercel de `frontend/` değişimlerini otomatik yayınlar).
-- **Azure Ortam Değişkenleri:** `AZURE_SQL_CONNECTION_STRING`, `JWT_SECRET_KEY`, `JWT_ISSUER=B2BTelefon.API`, `JWT_AUDIENCE=B2BTelefon.Web`, `CORS_ALLOWED_ORIGINS=https://b2b-telefon.vercel.app`.
-- **Canlı Sağlık Kontrol Adresleri:** `https://b2b-telefon.vercel.app/api/health` ve `https://b2b-telefon.vercel.app/api/health/ready`.
+- **Veritabanı (Supabase PostgreSQL):** `b2b-telefon` projesi (Frankfurt); Session Pooler (IPv4, Port `5432`) URI'si `SUPABASE_DB_CONNECTION_STRING` ile bağlanır. İlk çalışmada `public` şemasında 16 tabloyu oluşturup 24 ürün + 8 demo sipariş tohumlar.
+- **Backend (Render.com — Docker `.NET 10`, Frankfurt):** Kök dizindeki `Dockerfile`, `.dockerignore` ve `render.yaml` ile ücretsiz Docker Web Service (`b2b-telefon-api`) olarak dağıtılır (`Program.cs` içinde `UseForwardedHeaders()` etkin).
+- **Frontend (Vercel):** Proje `b2b-telefon` (`team_VgH12zBksbZy4KcGrENOEvMC`), kök dizin `frontend`, canlı adres `https://b2b-telefon.vercel.app`. `frontend/vercel.json` rewrite kurallarıyla `/api/*` ve `/uploads/*` istekleri aynı-origin olarak Backend'e yönlendirilir (`HttpOnly; SameSite=Strict` çerez uyumu + direkt hat sorununa karşı koruma).
+- **Otomatik Dağıtım (CI/CD):** `main` dalına her push'ta Render.com Backend Docker imajını ve Vercel Frontend'i otomatik yayınlar. Eski Azure workflow'u (`.github/workflows/main_b2b-telefon-api.yml`) ise yalnızca manuel `workflow_dispatch` ile tetiklenecek şekilde sınırlandırılmıştır.
+- **Render.com Ortam Değişkenleri:** `ASPNETCORE_ENVIRONMENT=Production`, `SUPABASE_DB_CONNECTION_STRING`, `JWT_SECRET_KEY`, `JWT_ISSUER=B2BTelefon.API`, `JWT_AUDIENCE=B2BTelefon.Web`, `CORS_ALLOWED_ORIGINS=https://b2b-telefon.vercel.app`.
+- **Canlı Sağlık Kontrol Adresleri:** `https://b2b-telefon.vercel.app/api/health` (`databaseProvider: "SupabasePostgreSQL"`) ve `https://b2b-telefon.vercel.app/api/health/ready` (`database: "connected"`).
 - **Yayın Rehberi:** `DEPLOY_REHBERI.md`.

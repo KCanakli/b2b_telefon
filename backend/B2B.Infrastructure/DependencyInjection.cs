@@ -18,16 +18,24 @@ public static class DependencyInjection
         IConfiguration configuration,
         string? webRootPath = null)
     {
-        string? connStr = Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING");
-        if (string.IsNullOrWhiteSpace(connStr))
-        {
-            connStr = configuration.GetConnectionString("DefaultConnection");
-        }
+        ResolvedDatabaseConfig dbConfig = DatabaseConfigurationHelper.Resolve(configuration);
 
-        if (!string.IsNullOrWhiteSpace(connStr))
+        if (dbConfig.Provider == DatabaseProviderKind.PostgreSql)
         {
             services.AddDbContext<B2BDbContext>(options =>
-                options.UseSqlServer(connStr, sql =>
+                options.UseNpgsql(dbConfig.ConnectionString, npgsql =>
+                {
+                    npgsql.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(15),
+                        errorCodesToAdd: null);
+                    npgsql.CommandTimeout(30);
+                }));
+        }
+        else if (dbConfig.Provider == DatabaseProviderKind.SqlServer)
+        {
+            services.AddDbContext<B2BDbContext>(options =>
+                options.UseSqlServer(dbConfig.ConnectionString, sql =>
                 {
                     sql.EnableRetryOnFailure(
                         maxRetryCount: 5,
@@ -40,7 +48,7 @@ public static class DependencyInjection
         {
             // Bağlantı dizesi henüz girilmediyse API sağlık kontrolünün açılabilmesi için geçici yedek kayıt
             services.AddDbContext<B2BDbContext>(options =>
-                options.UseSqlServer("Server=.;Database=B2BTelefonPendingConfig;Trusted_Connection=False;"));
+                options.UseNpgsql("Host=127.0.0.1;Port=5432;Database=b2b_pending_config;Username=postgres;Password=pending;"));
         }
 
         string secretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
